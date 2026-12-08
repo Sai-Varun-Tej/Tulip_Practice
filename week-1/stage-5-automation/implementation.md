@@ -1,7 +1,7 @@
 # Stage 5: Automating Network Setup and Teardown
 
 ## Objective
-
+ 
 The objective of this stage was to automate the creation and removal of the network topology using shell scripts instead of manually executing multiple networking commands every time.
 
 We created two scripts:

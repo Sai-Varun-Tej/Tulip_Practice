@@ -1,6 +1,6 @@
 # Stage 2 — Building a Network with a Router
 
-## 1. Objective
+## 1. Objective 
 
 Extend the two-namespace network from Stage 1 by introducing a third network namespace acting as a router.
 

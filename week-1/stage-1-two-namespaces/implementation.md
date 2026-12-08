@@ -1,6 +1,6 @@
 # Stage 1 — Communication Between Two Network Namespaces
 
-## 1. Objective
+## 1. Objective  
 
 Create two isolated Linux network namespaces and connect them using a Virtual Ethernet (veth) pair. Assign IP addresses to both namespaces and verify connectivity using ICMP ping.
 

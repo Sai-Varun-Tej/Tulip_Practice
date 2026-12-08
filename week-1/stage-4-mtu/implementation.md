@@ -1,6 +1,6 @@
 # Stage 4: MTU, Packet Size and IP Fragmentation
 
-## Objective
+## Objective 
 
 Understand the effect of Maximum Transmission Unit (MTU) on packet transmission by reducing the MTU of one network link and testing different ICMP payload sizes using `ping`.
 

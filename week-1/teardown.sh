@@ -7,3 +7,4 @@ for ns in ns1 ns2 ns3; do
 done
 
 echo "Network topology removed successfully!"
+ 
