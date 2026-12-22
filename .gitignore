@@ -1,0 +1,7 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local strongSwan runtime logs
+week-2/logs/*.log
