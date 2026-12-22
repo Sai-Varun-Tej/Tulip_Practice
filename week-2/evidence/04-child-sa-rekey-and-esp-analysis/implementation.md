@@ -1,4 +1,4 @@
-# Stage 4: Child SA Rekey
+# Stage 4: Child SA Rekey and ESP Analysis
 
 ## 1. Objective
 
@@ -12,6 +12,7 @@ The objectives were to:
 - Observe Child SA rekeying through strongSwan daemon logs.
 - Capture and inspect IKE CREATE_CHILD_SA exchanges.
 - Extract ESP SPIs and identify replacement Child SA generations.
+- Print the SPI of every ESP packet using TShark.
 
 ## 2. Steps / Implementation
 
@@ -149,7 +150,7 @@ Installed version:
 TShark (Wireshark) 3.6.2
 ```
 
-### 2.9 Analyze IKE exchanges in Wireshark
+### 2.9 Analyse IKE exchanges in Wireshark
 
 Opened `week-2/captures/stage-4-child-sa-rekey.pcap` in Wireshark.
 
@@ -161,7 +162,7 @@ isakmp
 
 Inspected the IKE exchanges, particularly CREATE_CHILD_SA request/response pairs and INFORMATIONAL exchanges.
 
-### 2.10 Analyze ESP packets in Wireshark
+### 2.10 Analyse ESP packets in Wireshark
 
 Used the display filter:
 
@@ -171,7 +172,7 @@ esp
 
 Inspected ESP packets in both directions and observed the SPI values associated with each Child SA generation.
 
-### 2.11 Extract ESP SPIs using TShark
+### 2.11 Extract ESP packet details using TShark
 
 Extracted packet number, relative timestamp, source, destination, and ESP SPI:
 
@@ -186,6 +187,21 @@ tshark -r week-2/captures/stage-4-child-sa-rekey.pcap \
   -e esp.spi | head -n 30
 ```
 
+### 2.12 Print the SPI of every ESP packet
+
+Used the following command to print the SPI field of every ESP packet in the capture:
+
+```bash
+tshark -r week-2/captures/stage-4-child-sa-rekey.pcap \
+  -Y esp -T fields -e esp.spi
+```
+
+The `-Y esp` filter selects ESP packets, while `-T fields -e esp.spi` prints the SPI field.
+
+Each output line corresponds to an ESP packet. Repeated SPI values are retained, allowing the SPI associated with every packet to be inspected.
+
+### 2.13 Extract distinct SPIs
+
 Extracted all distinct SPIs:
 
 ```bash
@@ -194,6 +210,8 @@ tshark -r week-2/captures/stage-4-child-sa-rekey.pcap \
   -T fields \
   -e esp.spi | sort -u
 ```
+
+### 2.14 Identify the first occurrence of each SPI
 
 Extracted the first occurrence of each SPI, along with its packet number, relative timestamp, and direction:
 
@@ -208,6 +226,8 @@ tshark -r week-2/captures/stage-4-child-sa-rekey.pcap \
   -e esp.spi |
 awk '!seen[$5]++'
 ```
+
+This helped identify when each new SPI first appeared in ESP traffic.
 
 ## 3. Observations / Outputs
 
@@ -260,7 +280,7 @@ Three CREATE_CHILD_SA request/response pairs were identified during inspection:
 - Frames 183–184
 - Frames 409–410
 
-### 3.4 ESP SPI extraction
+### 3.4 ESP SPI extraction and generation mapping
 
 The distinct SPI command returned six values:
 
@@ -296,7 +316,20 @@ The appearance of new ESP SPIs, together with the CREATE_CHILD_SA exchanges and 
 
 The first-occurrence timestamps identify when each SPI first appeared in ESP traffic, not the exact time of the corresponding IKE rekey exchange.
 
-### 3.5 Screenshots
+### 3.5 Printing every ESP packet's SPI
+
+The TShark command:
+
+```bash
+tshark -r week-2/captures/stage-4-child-sa-rekey.pcap \
+  -Y esp -T fields -e esp.spi
+```
+
+prints one SPI value per ESP packet. Unlike the distinct-SPI extraction using `sort -u`, this command retains repeated values and preserves packet order.
+
+This provides a packet-by-packet view of the SPI values used throughout the capture.
+
+### 3.6 Screenshots
 
 The following screenshots are included as evidence for Stage 4.
 
@@ -307,13 +340,16 @@ The following screenshots are included as evidence for Stage 4.
 | `03-wireshark-rekey-exchanges.png` | Wireshark with the `isakmp` display filter | Shows the IKE exchanges, including CREATE_CHILD_SA request/response pairs. |
 | `04-esp-spi-transition.png` | Wireshark with the `esp` display filter | Shows ESP traffic and SPI values in both directions. |
 | `05-final-sa-state.png` | Final `swanctl --list-sas` output | Shows the installed Child SA state and current SPI information on the endpoints. |
-| `06-esp-spi-generation.png` | TShark first-occurrence output | Shows the three observed directional SPI pairs with packet numbers and timestamps. |
+| `06-esp-spi-generation-mapping.png` | TShark first-occurrence output | Shows the three observed directional SPI pairs with packet numbers and timestamps. |
+| `07-all-esp-packet-spis.png` | TShark command `-Y esp -T fields -e esp.spi` and its output | Demonstrates printing the SPI of every ESP packet, including repeated values. |
 
-### 3.6 Key conclusion
+### 3.7 Key conclusion
 
 The experiment demonstrated automatic Child SA rekeying while traffic was flowing through the tunnel.
 
 The daemon logs showed the rekey process, the IKE capture showed CREATE_CHILD_SA exchanges, and the ESP analysis showed new SPI pairs being used for subsequent data traffic.
+
+TShark was also used to print the SPI of every ESP packet, extract distinct SPIs, and identify the first occurrence of each SPI. Together, these observations demonstrate how ESP SPI values can be used to track directional Child SA generations across rekey operations.
 
 ## 4. Issues Faced & Fixes
 
